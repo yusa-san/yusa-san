@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>yusa-san — maps, field tools, and small AI helpers</title>
+<meta name="claude:search" content="A personal portfolio home page for the GitHub user yusa-san, in English. A full-screen poster-style hero is followed by a grid of illustrated tiles, one per public project, and an index of public repositories. Soft, cool, greyed colours with serif headlines, like a fashion-building advertisement.">
 <meta name="description" content="yusa-san builds browser-based tools for maps, fieldwork and generative AI. A portfolio made only from public GitHub work.">
 <meta property="og:title" content="yusa-san — maps, field tools, and small AI helpers">
 <meta property="og:description" content="Browser-based tools for maps, fieldwork and generative AI.">
@@ -67,8 +68,7 @@
     color: var(--fg, var(--ink));
     background: var(--bg, var(--paper));
   }
-  .poster + .poster { border-top: 10px solid var(--paper); }
-  .art { position: absolute; inset: 0; z-index: -2; }
+    .art { position: absolute; inset: 0; z-index: -2; }
   .art svg { width: 100%; height: 100%; display: block; }
   /* print-like grain */
   .poster::after {
@@ -131,6 +131,21 @@
   .p-deck  { --bg: var(--lavender); --fg: #3f4159; --band: #f2f1ee; }
   .p-law   { --bg: #dcd8d4;       --fg: #4d4f5c; --band: #f2f1ee; }
 
+  /* ---------- work tiles (the posters, used as icons) ---------- */
+  .work { padding: clamp(56px, 8vw, 110px) clamp(20px, 4vw, 56px) 0; max-width: 1400px; margin: 0 auto; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 2.4vw, 36px); }
+  .tile { display: block; text-decoration: none; color: var(--ink); }
+  .tile .art { position: relative; inset: auto; z-index: 0; aspect-ratio: 4 / 3; overflow: hidden; background: var(--bg, var(--paper)); transition: transform .5s ease; }
+  .tile:hover .art { transform: translateY(-4px); }
+  .tile .cap { display: block; padding: 14px 0 0; font-size: 14px; }
+  .tile .cap b { display: block; font-family: var(--serif); font-weight: 500; font-size: 24px; line-height: 1.2; }
+  .tile .cap .season { display: block; margin: 0 0 6px; color: var(--ink-soft); }
+  .t-all .art { display: grid; place-items: center; border: 1px solid #cfcdc8; }
+  .t-all .mark { align-self: center; }
+  @media (max-width: 980px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .tiles { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .tile .art { transition: none; } }
+
   /* ---------- index ---------- */
   .index {
     padding: clamp(72px, 10vw, 140px) clamp(20px, 4vw, 56px) 40px;
@@ -169,12 +184,8 @@
 
   @media (max-width: 760px) {
     .copy { font-size: clamp(28px, 8vw, 44px); white-space: normal; }
-    .poster:not(.p-hero) { display: flex; flex-direction: column; padding-top: 0; min-height: 0; }
-    .poster:not(.p-hero) .art { position: relative; inset: auto; height: 52svh; margin: 0 calc(-1 * var(--px)); flex: none; }
-    .poster:not(.p-hero) .words { padding: 28px 0 32px; align-self: flex-start; }
     th:nth-child(n+3), td:nth-child(n+3) { display: none; }
     td:first-child { white-space: normal; overflow-wrap: anywhere; }
-    .poster:not(.p-hero)::after { display: none; }
     .season { margin-bottom: 14px; }
     h1.copy { font-size: clamp(40px, 11.5vw, 60px); }
     .credit { flex-direction: column; align-items: flex-start; gap: 16px; }
@@ -239,8 +250,11 @@
   </div>
 </section>
 
-<!-- ============ Field Note ============ -->
-<section class="poster p-field" id="work">
+<!-- ============ work: poster icons ============ -->
+<section class="work" id="work">
+  <p class="label">Work</p>
+  <div class="tiles">
+<a class="tile p-field" href="https://yusa-san.github.io/field_note/">
   <div class="art" aria-hidden="true">
     <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
       <defs>
@@ -262,19 +276,9 @@
       <path d="M900 250 C 980 330, 1010 400, 1085 430 S 1230 560, 1290 640" fill="none" stroke="#56637a" stroke-width="2.5" stroke-dasharray="2 10" stroke-linecap="round"/>
     </svg>
   </div>
-  <div class="words tl">
-    <p class="season">2026 Autumn</p>
-    <h2 class="copy">Walk first.<br>Take notes where<br><em>your feet are.</em></h2>
-  </div>
-  <div class="credit">
-    <p><b>Field Note</b> A map notebook for fieldwork in Japan that runs in a phone browser. GPS position and heading, pinned memos and photos, recorded tracks, historical and hazard map layers, 1&nbsp;m elevation shading, cross-section profiles, PDF georeferencing, and interview recording with transcription. Static HTML/CSS/JS, no build step; Japanese and English UI.
-      <span class="links"><a href="https://yusa-san.github.io/field_note/">Open the app</a><a href="https://github.com/yusa-san/field_note">Source</a></span></p>
-    <span class="mark">yusa-san</span>
-  </div>
-</section>
-
-<!-- ============ Pretty Icon Gen ============ -->
-<section class="poster p-icon">
+  <span class="cap"><span class="season">2026 Autumn</span><b>Field Note</b><span>Web map notebook for fieldwork</span></span>
+</a>
+<a class="tile p-icon" href="https://yusa-san.github.io/pretty-icon-gen/">
   <div class="art" aria-hidden="true">
     <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
       <rect width="1600" height="1000" fill="#e4dde0"/>
@@ -303,38 +307,18 @@
       </g>
     </svg>
   </div>
-  <div class="words cr">
-    <p class="season">2026 Autumn</p>
-    <h2 class="copy">Say it smaller.<br><em>It still counts.</em></h2>
-  </div>
-  <div class="credit">
-    <p><b>Pretty Icon Gen</b> Search thousands of openly licensed SVG icons in Japanese or English, collage them into a new one, and export SVG or PNG. An optional AI assistant (Claude, OpenAI or Gemini, with your own key) draws SVG directly, then is shown a render of its own draft and asked to fix what it sees. Output is sanitised before display.
-      <span class="links"><a href="https://yusa-san.github.io/pretty-icon-gen/">Open the app</a><a href="https://github.com/yusa-san/pretty-icon-gen">Source</a></span></p>
-    <span class="mark">yusa-san</span>
-  </div>
-</section>
-
-<!-- ============ HITS WBGT ============ -->
-<section class="poster p-heat">
+  <span class="cap"><span class="season">2026 Autumn</span><b>Pretty Icon Gen</b><span>SVG icon composer with AI assist</span></span>
+</a>
+<a class="tile p-heat" href="https://yusa-san.github.io/hits-wbgt/">
   <div class="art" aria-hidden="true">
     <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
       <rect width="1600" height="1000" fill="#56637a"/>
       <g id="mesh" transform="translate(170 40) skewX(-8)"></g>
     </svg>
   </div>
-  <div class="words cr">
-    <p class="season">2025 Spring</p>
-    <h2 class="copy">Some summers<br><em>need a map.</em></h2>
-  </div>
-  <div class="credit">
-    <p><b>HITS — High-Resolution Heat Risk Dashboard</b> Built as Team HITS. A Streamlit dashboard that layers a fine-grained WBGT (heat-stress index) map with a 250&nbsp;m population forecast, fire-station jurisdictions and cooling shelters for Koto, Tokyo, with a small site hosting the demo videos.
-      <span class="links"><a href="https://yusa-san.github.io/hits-wbgt/">Demo videos</a><a href="https://github.com/yusa-san/hits-high-resolution-wbgt-map">Source</a></span></p>
-    <span class="mark">yusa-san</span>
-  </div>
-</section>
-
-<!-- ============ Majin Plus ============ -->
-<section class="poster p-deck">
+  <span class="cap"><span class="season">2025 Spring</span><b>HITS</b><span>High-resolution heat-risk dashboard, built as Team HITS</span></span>
+</a>
+<a class="tile p-deck" href="https://github.com/yusa-san/majin-plus">
   <div class="art" aria-hidden="true">
     <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
       <rect width="1600" height="1000" fill="#aba7c2"/>
@@ -355,19 +339,9 @@
       </g>
     </svg>
   </div>
-  <div class="words bl">
-    <p class="season">2026 Summer</p>
-    <h2 class="copy">Good notes<br><em>deserve a stage.</em></h2>
-  </div>
-  <div class="credit">
-    <p><b>Majin Plus</b> Turns the “Majin method v3” Google Apps Script slide generator into a single local HTML app, and adds slide types for Notion users. Paste slide data produced by Notion AI, map a PowerPoint template's theme colours, and generate the deck — everything stays on your machine. MIT licensed.
-      <span class="links"><a href="https://github.com/yusa-san/majin-plus">Source</a></span></p>
-    <span class="mark">yusa-san</span>
-  </div>
-</section>
-
-<!-- ============ gemini-chat-law ============ -->
-<section class="poster p-law">
+  <span class="cap"><span class="season">2026 Summer</span><b>Majin Plus</b><span>Local slide generator for Notion users</span></span>
+</a>
+<a class="tile p-law" href="https://github.com/yusa-san/gemini-chat-law">
   <div class="art" aria-hidden="true">
     <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
       <rect width="1600" height="1000" fill="#dcd8d4"/>
@@ -382,14 +356,12 @@
       </g>
     </svg>
   </div>
-  <div class="words tr">
-    <p class="season">2025 Winter</p>
-    <h2 class="copy">Ask the law<br><em>a plain question.</em></h2>
-  </div>
-  <div class="credit">
-    <p><b>gemini-chat-law</b> A chatbot over law data that combines the Gemini API, the Perplexity API and Agent Builder. Python backend in a container, Vite front end.
-      <span class="links"><a href="https://github.com/yusa-san/gemini-chat-law">Source</a></span></p>
-    <span class="mark">yusa-san</span>
+  <span class="cap"><span class="season">2025 Winter</span><b>gemini-chat-law</b><span>Law-data chatbot</span></span>
+</a>
+<a class="tile t-all" href="https://github.com/yusa-san">
+  <div class="art"><span class="mark">yusa-san</span></div>
+  <span class="cap"><span class="season">GitHub</span><b>All repositories</b><span>github.com/yusa-san</span></span>
+</a>
   </div>
 </section>
 
@@ -401,7 +373,7 @@
   <h2>Tools that open in a tab<br>and get used outdoors.</h2>
 
   <div class="about">
-    <img src="https://avatars.githubusercontent.com/u/82858638?v=4&s=240" alt="yusa-san's GitHub avatar" width="120" height="120" loading="lazy">
+    <img src="data:image/jpeg;base64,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" alt="yusa-san's GitHub avatar" width="120" height="120" loading="lazy">
     <div>
       <p>I'm <strong>yusa-san</strong> on GitHub. My public work sits where geography meets the browser: maps you can carry into the field, dashboards that make a risk visible block by block, and small generative-AI helpers that take the dull part out of making things.</p>
       <p>I like software with no install step. Most of what's here is plain HTML, CSS and JavaScript served as static files, with Python where the data needs it.</p>
