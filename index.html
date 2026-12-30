@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yusa-san — maps, field tools, and small AI helpers</title>
+<meta name="description" content="yusa-san builds browser-based tools for maps, fieldwork and generative AI. A portfolio made only from public GitHub work.">
+<meta property="og:title" content="yusa-san — maps, field tools, and small AI helpers">
+<meta property="og:description" content="Browser-based tools for maps, fieldwork and generative AI.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Muted Summer: cool, soft, greyed */
+    --paper: #f2f1ee;
+    --ink: #454c5c;
+    --ink-soft: #6d7482;
+    --rose: #c9a3ad;
+    --mauve: #a88e9f;
+    --blue: #8fa3bc;
+    --powder: #b9c8d8;
+    --sage: #a3b5a9;
+    --lavender: #aba7c2;
+    --navy: #56637a;
+    --wine: #8e6170;
+    --taupe: #a39a98;
+    --serif: "Cormorant Garamond", "Hoefler Text", Garamond, "Times New Roman", serif;
+    --sans: Jost, "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+  /* ---------- top bar ---------- */
+  .bar {
+    position: fixed; inset: 0 0 auto 0; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px clamp(20px, 4vw, 56px);
+    font-size: 11px; letter-spacing: .28em; text-transform: uppercase;
+    color: #fff; mix-blend-mode: difference;
+  }
+  .bar a { text-decoration: none; }
+  .bar nav { display: flex; gap: clamp(16px, 3vw, 36px); }
+
+  /* ---------- posters ---------- */
+  .poster {
+    position: relative;
+    min-height: 100vh; min-height: 100svh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    --px: clamp(20px, 4vw, 56px); --pb: clamp(20px, 3vw, 36px);
+    padding: clamp(72px, 9vw, 120px) var(--px) var(--pb);
+    overflow: hidden;
+    isolation: isolate;
+    color: var(--fg, var(--ink));
+    background: var(--bg, var(--paper));
+  }
+  .poster + .poster { border-top: 10px solid var(--paper); }
+  .art { position: absolute; inset: 0; z-index: -2; }
+  .art svg { width: 100%; height: 100%; display: block; }
+  /* print-like grain */
+  .poster::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: soft-light; opacity: .55;
+  }
+
+  .words { display: flex; flex-direction: column; max-width: 34ch; }
+  .words.tl { align-self: start; justify-self: start; }
+  .words.cl { align-self: center; justify-self: start; }
+  .words.bl { align-self: end; justify-self: start; padding-bottom: 6vh; }
+  .words.tr { align-self: start; justify-self: end; }
+  .words.cr { align-self: center; justify-self: end; }
+  .words.br { align-self: end; justify-self: end; padding-bottom: 6vh; }
+
+  .season {
+    margin: 0 0 22px;
+    font-size: 11px; letter-spacing: .32em; text-transform: uppercase;
+  }
+  .copy {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(30px, 4.3vw, 60px);
+    line-height: 1.18;
+    letter-spacing: .005em;
+    white-space: nowrap;
+  }
+  .copy em { font-style: italic; }
+  h1.copy { font-size: clamp(38px, 6vw, 88px); }
+
+  .credit {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 28px;
+    margin: 0 calc(-1 * var(--px)) calc(-1 * var(--pb));
+    padding: 20px var(--px) var(--pb);
+    background: var(--band, var(--bg));
+    font-size: 14px;
+  }
+  .credit p { margin: 0; max-width: 70ch; }
+  .credit b {
+    font-family: var(--serif); font-weight: 500; font-size: 19px; letter-spacing: .02em;
+    margin-right: .4em;
+  }
+  .credit .links { display: block; margin-top: 6px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
+  .credit .links a { text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; margin-right: 1.6em; white-space: nowrap; }
+  .credit .links a:hover { opacity: .6; }
+  .mark {
+    flex: none;
+    font-size: 13px; font-weight: 500; letter-spacing: .42em; text-transform: uppercase;
+    padding: 7px 0 7px 14px; border-left: 1px solid currentColor; line-height: 1;
+  }
+
+  /* per-poster colour */
+  .p-hero  { --bg: var(--powder); --fg: #414959; --band: transparent; }
+  .p-hero .credit { border-top: 1px solid color-mix(in srgb, currentColor 45%, transparent); margin: 0; padding: 18px 0 0; }
+  .p-field { --bg: #a9b9ae;       --fg: #3b4750; --band: #f2f1ee; }
+  .p-icon  { --bg: #e4dde0;       --fg: #5a4a57; --band: #f2f1ee; }
+  .p-heat  { --bg: var(--navy);   --fg: #f4f1ee; --band: #4b576c; }
+  .p-deck  { --bg: var(--lavender); --fg: #3f4159; --band: #f2f1ee; }
+  .p-law   { --bg: #dcd8d4;       --fg: #4d4f5c; --band: #f2f1ee; }
+
+  /* ---------- index ---------- */
+  .index {
+    padding: clamp(72px, 10vw, 140px) clamp(20px, 4vw, 56px) 40px;
+    max-width: 1180px; margin: 0 auto;
+  }
+  .index h2 {
+    font-family: var(--serif); font-weight: 400; font-style: italic;
+    font-size: clamp(30px, 4vw, 48px); line-height: 1.2; margin: 0 0 36px;
+    text-wrap: balance;
+  }
+  .label { font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 14px; }
+  .about { display: grid; grid-template-columns: 120px 1fr; gap: clamp(24px, 4vw, 56px); align-items: start; margin-bottom: clamp(56px, 8vw, 96px); }
+  .about img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; filter: saturate(.7); background: var(--powder); }
+  .about p { margin: 0 0 1em; max-width: 60ch; font-size: 17px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: clamp(24px, 4vw, 56px); margin-bottom: clamp(56px, 8vw, 96px); }
+  .cols h3 { font-family: var(--serif); font-weight: 500; font-size: 22px; margin: 0 0 8px; }
+  .cols p { margin: 0; font-size: 15px; }
+  .cols > div { border-top: 3px solid var(--c); padding-top: 18px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-weight: 400; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink-soft); padding: 0 16px 10px 0; }
+  td { padding: 14px 16px 14px 0; border-top: 1px solid #d5d3cf; vertical-align: top; }
+  td:first-child { font-family: var(--serif); font-size: 20px; font-weight: 500; white-space: nowrap; }
+  td:first-child a { text-decoration: none; border-bottom: 1px solid var(--rose); }
+  td:first-child a:hover { border-color: var(--ink); }
+  td.num { white-space: nowrap; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; background: var(--c); }
+  .tablewrap { overflow-x: auto; }
+
+  footer {
+    margin-top: clamp(56px, 8vw, 96px); padding-top: 22px; border-top: 1px solid #d5d3cf;
+    display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+    font-size: 12px; color: var(--ink-soft);
+  }
+  footer .mark { color: var(--ink); }
+
+  @media (max-width: 760px) {
+    .copy { font-size: clamp(28px, 8vw, 44px); white-space: normal; }
+    .poster:not(.p-hero) { display: flex; flex-direction: column; padding-top: 0; min-height: 0; }
+    .poster:not(.p-hero) .art { position: relative; inset: auto; height: 52svh; margin: 0 calc(-1 * var(--px)); flex: none; }
+    .poster:not(.p-hero) .words { padding: 28px 0 32px; align-self: flex-start; }
+    th:nth-child(n+3), td:nth-child(n+3) { display: none; }
+    td:first-child { white-space: normal; overflow-wrap: anywhere; }
+    .poster:not(.p-hero)::after { display: none; }
+    .season { margin-bottom: 14px; }
+    h1.copy { font-size: clamp(40px, 11.5vw, 60px); }
+    .credit { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .mark { align-self: flex-end; }
+    .about { grid-template-columns: 1fr; }
+    .about img { width: 88px; height: 88px; }
+    .cols { grid-template-columns: 1fr; }
+    .words.tr, .words.cr, .words.br { justify-self: start; }
+    .bar nav a.opt { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="#top">yusa-san</a>
+  <nav>
+    <a href="#work">Work</a>
+    <a href="#index">Index</a>
+    <a class="opt" href="https://github.com/yusa-san">GitHub</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ hero ============ -->
+<section class="poster p-hero" id="top">
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#c3d0de"/><stop offset=".55" stop-color="#c9bfd2"/><stop offset="1" stop-color="#d3b0b8"/>
+        </linearGradient>
+        <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="38"/></filter>
+        <filter id="softer" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+      </defs>
+      <rect width="1600" height="1000" fill="url(#sky)"/>
+      <g filter="url(#soft)">
+        <circle cx="1230" cy="330" r="250" fill="#c9a3ad" opacity=".85"/>
+        <circle cx="1450" cy="640" r="210" fill="#8fa3bc" opacity=".7"/>
+        <circle cx="980" cy="760" r="190" fill="#aba7c2" opacity=".75"/>
+        <circle cx="1120" cy="120" r="120" fill="#f2f1ee" opacity=".7"/>
+        <circle cx="260" cy="900" r="220" fill="#a3b5a9" opacity=".55"/>
+      </g>
+      <g filter="url(#softer)">
+        <circle cx="1310" cy="470" r="74" fill="#8e6170" opacity=".55"/>
+        <circle cx="1080" cy="560" r="46" fill="#f2f1ee" opacity=".8"/>
+        <circle cx="1490" cy="250" r="38" fill="#56637a" opacity=".4"/>
+        <circle cx="900" cy="330" r="30" fill="#c9a3ad" opacity=".9"/>
+      </g>
+    </svg>
+  </div>
+  <div class="words cl">
+    <p class="season">Portfolio &nbsp;/&nbsp; 2025 – 2026</p>
+    <h1 class="copy">The map is<br>never finished.<br><em>Neither am I.</em></h1>
+  </div>
+  <div class="credit">
+    <p><b>yusa-san</b> builds browser-based tools for maps, fieldwork and generative AI — small things that open in a tab and go outside with you.
+      <span class="links"><a href="#work">See the work</a><a href="https://github.com/yusa-san">github.com/yusa-san</a></span></p>
+    <span class="mark">yusa-san</span>
+  </div>
+</section>
+
+<!-- ============ Field Note ============ -->
+<section class="poster p-field" id="work">
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <filter id="wob" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency=".0045" numOctaves="2" seed="7"/>
+          <feDisplacementMap in="SourceGraphic" scale="170"/>
+        </filter>
+      </defs>
+      <rect width="1600" height="1000" fill="#a9b9ae"/>
+      <g filter="url(#wob)" fill="none" stroke="#f2f1ee" stroke-width="1.6" opacity=".8">
+        <g id="rings"></g>
+      </g>
+      <g transform="translate(1085 430)">
+        <circle r="64" fill="#8fa3bc" opacity=".28"/>
+        <circle r="11" fill="#56637a" stroke="#f2f1ee" stroke-width="4"/>
+      </g>
+      <g transform="translate(1290 640)"><path d="M0 0c-16-22-24-34-24-46a24 24 0 0148 0c0 12-8 24-24 46z" fill="#8e6170"/><circle cy="-46" r="8" fill="#f2f1ee"/></g>
+      <g transform="translate(900 250)"><path d="M0 0c-16-22-24-34-24-46a24 24 0 0148 0c0 12-8 24-24 46z" fill="#c9a3ad"/><circle cy="-46" r="8" fill="#f2f1ee"/></g>
+      <path d="M900 250 C 980 330, 1010 400, 1085 430 S 1230 560, 1290 640" fill="none" stroke="#56637a" stroke-width="2.5" stroke-dasharray="2 10" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="words tl">
+    <p class="season">2026 Autumn</p>
+    <h2 class="copy">Walk first.<br>Take notes where<br><em>your feet are.</em></h2>
+  </div>
+  <div class="credit">
+    <p><b>Field Note</b> A map notebook for fieldwork in Japan that runs in a phone browser. GPS position and heading, pinned memos and photos, recorded tracks, historical and hazard map layers, 1&nbsp;m elevation shading, cross-section profiles, PDF georeferencing, and interview recording with transcription. Static HTML/CSS/JS, no build step; Japanese and English UI.
+      <span class="links"><a href="https://yusa-san.github.io/field_note/">Open the app</a><a href="https://github.com/yusa-san/field_note">Source</a></span></p>
+    <span class="mark">yusa-san</span>
+  </div>
+</section>
+
+<!-- ============ Pretty Icon Gen ============ -->
+<section class="poster p-icon">
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+      <rect width="1600" height="1000" fill="#e4dde0"/>
+      <g transform="translate(150 150)" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+        <!-- row 1 -->
+        <rect x="0" y="0" width="190" height="190" rx="60" fill="#c9a3ad"/>
+        <path d="M55 105l40-40 40 40M70 92v45h50V92" stroke="#f2f1ee"/>
+        <circle cx="345" cy="95" r="95" fill="#8fa3bc"/>
+        <path d="M300 70h90v55h-90zM300 70l45 32 45-32" stroke="#f2f1ee"/>
+        <path d="M595 0l82 48v94l-82 48-82-48V48z" fill="#a3b5a9"/>
+        <path d="M595 55c14 14 28 16 40 16 0 40-14 58-40 70-26-12-40-30-40-70 12 0 26-2 40-16z" stroke="#f2f1ee"/>
+        <!-- row 2 -->
+        <circle cx="95" cy="345" r="95" fill="#aba7c2"/>
+        <path d="M55 360a26 26 0 0110-50 34 34 0 0164 6 22 22 0 01-4 44z" stroke="#f2f1ee"/>
+        <rect x="250" y="250" width="190" height="190" rx="60" fill="#56637a"/>
+        <circle cx="345" cy="330" r="22" stroke="#f2f1ee"/><path d="M305 395c6-24 22-34 40-34s34 10 40 34" stroke="#f2f1ee"/>
+        <rect x="500" y="250" width="190" height="190" rx="28" fill="#a88e9f"/>
+        <path d="M555 300h80M555 345h80M555 390h50" stroke="#f2f1ee"/>
+        <!-- badges -->
+        <g stroke="#e4dde0" stroke-width="8">
+          <circle cx="180" cy="180" r="34" fill="#8e6170"/>
+          <circle cx="670" cy="170" r="34" fill="#56637a"/>
+          <circle cx="430" cy="430" r="34" fill="#c9a3ad"/>
+        </g>
+        <path d="M166 180h28M180 166v28M657 170l9 9 18-18M418 430h24" stroke="#f2f1ee" stroke-width="7"/>
+      </g>
+    </svg>
+  </div>
+  <div class="words cr">
+    <p class="season">2026 Autumn</p>
+    <h2 class="copy">Say it smaller.<br><em>It still counts.</em></h2>
+  </div>
+  <div class="credit">
+    <p><b>Pretty Icon Gen</b> Search thousands of openly licensed SVG icons in Japanese or English, collage them into a new one, and export SVG or PNG. An optional AI assistant (Claude, OpenAI or Gemini, with your own key) draws SVG directly, then is shown a render of its own draft and asked to fix what it sees. Output is sanitised before display.
+      <span class="links"><a href="https://yusa-san.github.io/pretty-icon-gen/">Open the app</a><a href="https://github.com/yusa-san/pretty-icon-gen">Source</a></span></p>
+    <span class="mark">yusa-san</span>
+  </div>
+</section>
+
+<!-- ============ HITS WBGT ============ -->
+<section class="poster p-heat">
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+      <rect width="1600" height="1000" fill="#56637a"/>
+      <g id="mesh" transform="translate(170 40) skewX(-8)"></g>
+    </svg>
+  </div>
+  <div class="words cr">
+    <p class="season">2025 Spring</p>
+    <h2 class="copy">Some summers<br><em>need a map.</em></h2>
+  </div>
+  <div class="credit">
+    <p><b>HITS — High-Resolution Heat Risk Dashboard</b> Built as Team HITS. A Streamlit dashboard that layers a fine-grained WBGT (heat-stress index) map with a 250&nbsp;m population forecast, fire-station jurisdictions and cooling shelters for Koto, Tokyo, with a small site hosting the demo videos.
+      <span class="links"><a href="https://yusa-san.github.io/hits-wbgt/">Demo videos</a><a href="https://github.com/yusa-san/hits-high-resolution-wbgt-map">Source</a></span></p>
+    <span class="mark">yusa-san</span>
+  </div>
+</section>
+
+<!-- ============ Majin Plus ============ -->
+<section class="poster p-deck">
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+      <rect width="1600" height="1000" fill="#aba7c2"/>
+      <g transform="translate(760 210)">
+        <rect x="240" y="-60" width="480" height="270" fill="#8fa3bc" transform="rotate(7 480 75)"/>
+        <rect x="120" y="60" width="480" height="270" fill="#c9a3ad" transform="rotate(-4 360 195)"/>
+        <g transform="rotate(2 300 380)">
+          <rect x="0" y="210" width="560" height="315" fill="#f2f1ee"/>
+          <rect x="40" y="250" width="200" height="14" fill="#56637a"/>
+          <rect x="40" y="296" width="300" height="6" fill="#a39a98"/>
+          <rect x="40" y="318" width="260" height="6" fill="#a39a98"/>
+          <rect x="40" y="340" width="280" height="6" fill="#a39a98"/>
+          <rect x="380" y="290" width="140" height="190" fill="#a3b5a9"/>
+          <rect x="40" y="420" width="90" height="60" fill="#c9a3ad"/>
+          <rect x="145" y="400" width="90" height="80" fill="#8fa3bc"/>
+          <rect x="250" y="440" width="90" height="40" fill="#a88e9f"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="words bl">
+    <p class="season">2026 Summer</p>
+    <h2 class="copy">Good notes<br><em>deserve a stage.</em></h2>
+  </div>
+  <div class="credit">
+    <p><b>Majin Plus</b> Turns the “Majin method v3” Google Apps Script slide generator into a single local HTML app, and adds slide types for Notion users. Paste slide data produced by Notion AI, map a PowerPoint template's theme colours, and generate the deck — everything stays on your machine. MIT licensed.
+      <span class="links"><a href="https://github.com/yusa-san/majin-plus">Source</a></span></p>
+    <span class="mark">yusa-san</span>
+  </div>
+</section>
+
+<!-- ============ gemini-chat-law ============ -->
+<section class="poster p-law">
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+      <rect width="1600" height="1000" fill="#dcd8d4"/>
+      <g transform="translate(120 520)">
+        <path d="M0 0h520a40 40 0 0140 40v150a40 40 0 01-40 40H90l-60 54v-54H0a40 40 0 01-40-40V40A40 40 0 010 0z" fill="#8fa3bc" transform="translate(40 0)"/>
+        <path d="M0 0h430a40 40 0 0140 40v110a40 40 0 01-40 40h-30v50l-56-50H0a40 40 0 01-40-40V40A40 40 0 010 0z" fill="#c9a3ad" transform="translate(330 -230)"/>
+        <g fill="#f2f1ee">
+          <rect x="60" y="56" width="380" height="10"/><rect x="60" y="92" width="440" height="10"/><rect x="60" y="128" width="300" height="10"/><rect x="60" y="164" width="360" height="10"/>
+          <rect x="350" y="-178" width="330" height="10"/><rect x="350" y="-142" width="240" height="10"/>
+        </g>
+        <text x="820" y="150" font-family="Cormorant Garamond, Georgia, serif" font-size="420" fill="#a39a98" opacity=".35">§</text>
+      </g>
+    </svg>
+  </div>
+  <div class="words tr">
+    <p class="season">2025 Winter</p>
+    <h2 class="copy">Ask the law<br><em>a plain question.</em></h2>
+  </div>
+  <div class="credit">
+    <p><b>gemini-chat-law</b> A chatbot over law data that combines the Gemini API, the Perplexity API and Agent Builder. Python backend in a container, Vite front end.
+      <span class="links"><a href="https://github.com/yusa-san/gemini-chat-law">Source</a></span></p>
+    <span class="mark">yusa-san</span>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ index ============ -->
+<section class="index" id="index">
+  <p class="label">Index</p>
+  <h2>Tools that open in a tab<br>and get used outdoors.</h2>
+
+  <div class="about">
+    <img src="https://avatars.githubusercontent.com/u/82858638?v=4&s=240" alt="yusa-san's GitHub avatar" width="120" height="120" loading="lazy">
+    <div>
+      <p>I'm <strong>yusa-san</strong> on GitHub. My public work sits where geography meets the browser: maps you can carry into the field, dashboards that make a risk visible block by block, and small generative-AI helpers that take the dull part out of making things.</p>
+      <p>I like software with no install step. Most of what's here is plain HTML, CSS and JavaScript served as static files, with Python where the data needs it.</p>
+    </div>
+  </div>
+
+  <p class="label">What I bring to a team</p>
+  <div class="cols">
+    <div style="--c: var(--sage)">
+      <h3>Spatial thinking</h3>
+      <p>Tile layers, elevation models, GPS and compass input, georeferencing, GeoJSON and mesh statistics — location is the material I work in most.</p>
+    </div>
+    <div style="--c: var(--rose)">
+      <h3>Fast, shippable prototypes</h3>
+      <p>Static, build-free web apps that run on a phone and deploy to GitHub Pages in minutes. Good for getting something real into people's hands early.</p>
+    </div>
+    <div style="--c: var(--blue)">
+      <h3>AI with a feedback loop</h3>
+      <p>Claude, Gemini and OpenAI APIs wired into tools where the model's output is checked, sanitised and revised rather than trusted on the first pass.</p>
+    </div>
+  </div>
+
+  <p class="label">Public repositories</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Project</th><th>What it is</th><th>Main language</th><th>Started</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://github.com/yusa-san/field_note">field_note</a></td><td>Web map notebook for fieldwork</td><td><span class="dot" style="--c: var(--sage)"></span>JavaScript</td><td class="num">Nov 2026</td></tr>
+      <tr><td><a href="https://github.com/yusa-san/pretty-icon-gen">pretty-icon-gen</a></td><td>SVG icon composer with AI assist</td><td><span class="dot" style="--c: var(--sage)"></span>JavaScript</td><td class="num">Nov 2026</td></tr>
+      <tr><td><a href="https://github.com/yusa-san/majin-plus">majin-plus</a></td><td>Local slide generator for Notion users</td><td><span class="dot" style="--c: var(--sage)"></span>JavaScript</td><td class="num">Jun 2026</td></tr>
+      <tr><td><a href="https://github.com/yusa-san/hits-wbgt">hits-wbgt</a></td><td>Team HITS demo page</td><td><span class="dot" style="--c: var(--rose)"></span>HTML</td><td class="num">Mar 2025</td></tr>
+      <tr><td><a href="https://github.com/yusa-san/hits-high-resolution-wbgt-map">hits-high-resolution-wbgt-map</a></td><td>Heat-risk dashboard (Streamlit)</td><td><span class="dot" style="--c: var(--blue)"></span>Python</td><td class="num">Mar 2025</td></tr>
+      <tr><td><a href="https://github.com/yusa-san/gemini-chat-law">gemini-chat-law</a></td><td>Law-data chatbot</td><td><span class="dot" style="--c: var(--blue)"></span>Python</td><td class="num">Feb 2025</td></tr>
+      <tr><td><a href="https://github.com/yusa-san/poicle-core">poicle-core</a></td><td>Fork of window-grapher/poicle-core</td><td>—</td><td class="num">Feb 2025</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <footer>
+    <span>Everything on this page comes from public GitHub repositories. &nbsp;·&nbsp; <a href="https://github.com/yusa-san">github.com/yusa-san</a></span>
+    <span class="mark">yusa-san</span>
+  </footer>
+</section>
+
+<script>
+  // Contour rings for the Field Note poster
+  (function () {
+    var g = document.getElementById('rings'), ns = 'http://www.w3.org/2000/svg';
+    var centres = [[1080, 440, 16], [380, 820, 9], [1500, 60, 8]];
+    centres.forEach(function (c) {
+      for (var i = 1; i <= c[2]; i++) {
+        var e = document.createElementNS(ns, 'ellipse');
+        e.setAttribute('cx', c[0]); e.setAttribute('cy', c[1]);
+        e.setAttribute('rx', i * 46); e.setAttribute('ry', i * 34);
+        if (i % 5 === 0) e.setAttribute('stroke-width', 3);
+        g.appendChild(e);
+      }
+    });
+  })();
+
+  // Heat mesh for the HITS poster: cool blue to dusty rose
+  (function () {
+    var g = document.getElementById('mesh'), ns = 'http://www.w3.org/2000/svg';
+    var ramp = ['#6d7c95', '#8fa3bc', '#aba7c2', '#b9a3b4', '#c9a3ad', '#d9b7b4', '#8e6170'];
+    var cols = 15, rows = 12, s = 62, gap = 5;
+    var hot = [[5, 4, 5.5], [11, 8, 4], [12, 2, 3]];
+    for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
+      var v = 0;
+      hot.forEach(function (h) {
+        var d = Math.hypot(x - h[0], y - h[1]);
+        v = Math.max(v, 1 - d / h[2]);
+      });
+      v += (Math.sin(x * 12.9898 + y * 78.233) * 43758.5453 % 1) * 0.12;
+      var i = Math.max(0, Math.min(ramp.length - 1, Math.round(v * (ramp.length - 1))));
+      var r = document.createElementNS(ns, 'rect');
+      r.setAttribute('x', x * s); r.setAttribute('y', y * s);
+      r.setAttribute('width', s - gap); r.setAttribute('height', s - gap);
+      r.setAttribute('fill', ramp[i]);
+      r.setAttribute('opacity', i === 0 ? .45 : .92);
+      g.appendChild(r);
+    }
+  })();
+</script>
+</body>
+</html>
